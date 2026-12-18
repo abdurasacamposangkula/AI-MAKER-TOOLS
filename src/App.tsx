@@ -136,6 +136,16 @@ export default function App() {
         setAuthError(
           `Firebase Error (auth/unauthorized-domain): The domain "${domain}" is not authorized for Google Sign-In. Please open your Firebase Console (dub-seeker-1m2sj) under Authentication > Settings > Authorized domains and add "${domain}".`,
         );
+      } else if (
+        errCode === 'auth/operation-not-allowed' ||
+        errCode === 'auth/invalid-action-code' ||
+        errMsg.includes('operation-not-allowed') ||
+        errMsg.includes('invalid action') ||
+        errMsg.includes('requested action is invalid')
+      ) {
+        setAuthError(
+          `Firebase Error: Google Sign-In is not enabled in your Firebase Project (dub-seeker-1m2sj). Please go to the Firebase Console -> Authentication -> Sign-in method -> Google and enable it.`,
+        );
       } else {
         setAuthError(
           error instanceof Error

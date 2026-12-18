@@ -4,6 +4,8 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   signOut,
 } from 'firebase/auth';
 import firebaseConfig from '../../firebase-applet-config.json';
@@ -12,7 +14,30 @@ const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 export const auth = getAuth(app);
 export const googleAuthProvider = new GoogleAuthProvider();
 
-export const signInWithGoogle = () => signInWithPopup(auth, googleAuthProvider);
+getRedirectResult(auth).catch((err) => {
+  console.warn('Redirect result error:', err);
+});
+
+export async function signInWithGoogle() {
+  try {
+    return await signInWithPopup(auth, googleAuthProvider);
+  } catch (error: unknown) {
+    const errObj = error as { code?: string; message?: string };
+    const code = errObj?.code || '';
+    if (
+      code === 'auth/popup-blocked' ||
+      code === 'auth/popup-closed-by-user' ||
+      code === 'auth/unauthorized-domain' ||
+      code === 'auth/operation-not-allowed' ||
+      code === 'auth/invalid-action-code'
+    ) {
+      await signInWithRedirect(auth, googleAuthProvider);
+      return;
+    }
+    throw error;
+  }
+}
+
 export const logOut = () => signOut(auth);
 
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? '').replace(/\/+$/, '');
