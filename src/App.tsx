@@ -124,12 +124,25 @@ export default function App() {
     setSigningIn(true);
     try {
       await signInWithGoogle();
-    } catch (error) {
-      setAuthError(
-        error instanceof Error
-          ? error.message
-          : 'Google sign-in could not be completed.',
-      );
+    } catch (error: unknown) {
+      const errObj = error as { code?: string; message?: string };
+      const errCode = errObj?.code || '';
+      const errMsg = errObj?.message || '';
+      if (
+        errCode === 'auth/unauthorized-domain' ||
+        errMsg.includes('auth/unauthorized-domain')
+      ) {
+        const domain = window.location.hostname;
+        setAuthError(
+          `Firebase Error (auth/unauthorized-domain): The domain "${domain}" is not authorized for Google Sign-In. Please open your Firebase Console (dub-seeker-1m2sj) under Authentication > Settings > Authorized domains and add "${domain}".`,
+        );
+      } else {
+        setAuthError(
+          error instanceof Error
+            ? error.message
+            : 'Google sign-in could not be completed.',
+        );
+      }
     } finally {
       setSigningIn(false);
     }
