@@ -1,0 +1,6 @@
+{
+  "name": "ANIMAX AI STUDIO",
+  "description": "AI animation production studio with multi-provider routing, Admin Provider Manager, PostgreSQL persistence, and Android Capacitor APK build pipeline.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
